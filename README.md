@@ -67,59 +67,51 @@ The skill holds the rules and the workflow. The agents run in fresh contexts as 
 ## Workflow
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"Inter, Helvetica, Arial, sans-serif","fontSize":"17px","lineColor":"#64748b","primaryTextColor":"#0f172a"},"flowchart":{"curve":"basis","nodeSpacing":35,"rankSpacing":50}}}%%
-flowchart TB
-    subgraph P1["① Prepare"]
-        direction LR
-        A["Collect author material"] --> B["Agree argument<br/>3–6 bullets"]
-    end
-    subgraph P2["② Write"]
-        direction LR
-        C["Draft or revise<br/>in author's words"]
-    end
-    subgraph P3["③ Review"]
-        direction LR
-        D["Style reviewer"]
-        E["Fidelity checker"]
-        G{"Issues?"}
-        D --> G
-        E --> G
-    end
-    subgraph P4["④ Verify"]
-        direction LR
-        H["Citation checker"] --> I{"All found<br/>and matching?"}
-    end
-    subgraph P5["⑤ Submit"]
-        direction LR
-        K["Residue search<br/>+ AI disclosure"] --> L(["Submit<br/>keep draft history"])
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Inter, Helvetica, Arial, sans-serif","fontSize":"15px","lineColor":"#64748b","primaryTextColor":"#0f172a"},"flowchart":{"curve":"basis","nodeSpacing":45,"rankSpacing":55}}}%%
+flowchart LR
+    A["✍️ <b>① Prepare</b><br/>author material<br/>argument in 3–6 bullets"]
+    B["📝 <b>② Write</b><br/>draft in author's words<br/>DATA / CITE placeholders"]
+
+    subgraph REV["🛡️ ③ Review · run in parallel"]
+        direction TB
+        R1["<b>Style reviewer</b><br/>tells · flow · questions"]
+        R2["<b>Fidelity checker</b><br/>no facts added or lost"]
     end
 
-    B --> C
-    C --> D
-    C --> E
-    G -- "yes · author revises" --> C
-    G -- no --> H
-    I -- "no · author fixes" --> H
-    I -- yes --> K
+    G1{{"<b>Review gate</b><br/>issues open?"}}
+    C["🔗 <b>④ Verify</b><br/>citation checker<br/>DOI · arXiv · claim support"]
+    G2{{"<b>Citation gate</b><br/>all verified?"}}
+    S["📄 <b>⑤ Submit</b><br/>residue search<br/>AI-use disclosure<br/>keep draft history"]
+
+    A --> B
+    B --> R1
+    B --> R2
+    R1 --> G1
+    R2 --> G1
+    G1 -->|clear| C
+    G1 -. "issues · author revises" .-> B
+    C --> G2
+    G2 -. "missing · author fixes" .-> C
+    G2 -->|verified| S
 
     classDef prep fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
     classDef write fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
-    classDef rev fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#3b0764
+    classDef agent fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#3b0764
+    classDef gate fill:#fff7ed,stroke:#ea580c,stroke-width:2px,color:#7c2d12
     classDef ver fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#831843
-    classDef sub fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
-    class A,B prep
-    class C write
-    class D,E,G rev
-    class H,I ver
-    class K,L sub
-    style P1 fill:#fffbeb,stroke:#fcd34d,color:#92400e
-    style P2 fill:#f0f9ff,stroke:#7dd3fc,color:#0369a1
-    style P3 fill:#faf5ff,stroke:#c4b5fd,color:#6d28d9
-    style P4 fill:#fdf2f8,stroke:#f9a8d4,color:#9d174d
-    style P5 fill:#f0fdf4,stroke:#86efac,color:#166534
+    classDef out fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
+    class A prep
+    class B write
+    class R1,R2 agent
+    class G1,G2 gate
+    class C ver
+    class S out
+    style REV fill:#faf5ff,stroke:#c4b5fd,stroke-width:1px,color:#6d28d9
+    linkStyle 6 stroke:#ea580c,stroke-width:1.5px
+    linkStyle 8 stroke:#ea580c,stroke-width:1.5px
 ```
 
-Colour key: amber = author input, blue = skill core, purple = reviewer agents, pink = citation verification, green = output. Static copies of both diagrams (PNG and Mermaid source) are in `docs/` for viewers that do not render Mermaid.
+Colour key: amber = author input, blue = skill core, purple = reviewer agents, pink = citation verification, orange = quality gates (dotted lines loop back to the author), green = output. Static copies of both diagrams (PNG and Mermaid source) are in `docs/` for viewers that do not render Mermaid.
 
 ## Install
 

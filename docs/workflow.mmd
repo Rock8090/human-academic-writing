@@ -1,0 +1,13 @@
+flowchart TD
+    A["1. Collect author material<br/>claims, numbers, reasons, failures"] --> B["2. Agree section argument<br/>3 to 6 bullets"]
+    B --> C["3. Draft or revise in the author's terms<br/>placeholders for missing DATA / CITE"]
+    C --> D["4. academic-style-reviewer<br/>tells, flow, questions for author"]
+    C --> E["5. fidelity-checker<br/>added / dropped / changed facts"]
+    D --> F{"Issues or<br/>open questions?"}
+    E --> F
+    F -- yes --> G["Author answers, rewrites<br/>key sentences"] --> C
+    F -- no --> H["6. citation-checker<br/>verify every reference"]
+    H --> I{"Not found or<br/>mismatched?"}
+    I -- yes --> J["Author fixes or removes<br/>never a guessed reference"] --> H
+    I -- no --> K["7. Residue search and<br/>AI-use disclosure"]
+    K --> L(["Submit, keep draft history"])

@@ -1,0 +1,21 @@
+flowchart TB
+    subgraph Plugin["human-academic-writing plugin"]
+        direction TB
+        subgraph Skill["skills/human-academic-writing"]
+            SK["SKILL.md<br/>stance, detector primer, tells, craft rules,<br/>workflow, checklists, disclosure"]
+            RN["references/research_notes.md<br/>sources and findings"]
+            TS["scripts/tell_scan.py<br/>watch words, sentence spread,<br/>dashes, chat residue"]
+        end
+        subgraph Agents["agents/ (read-only reviewers)"]
+            SR["academic-style-reviewer"]
+            FC["fidelity-checker"]
+            CC["citation-checker"]
+        end
+        MF[".claude-plugin/<br/>plugin.json, marketplace.json"]
+    end
+    Author(["Author: claims, numbers,<br/>decisions, failures"]) --> SK
+    SK --> SR & FC & CC
+    SR -. runs .-> TS
+    SK -. cites .-> RN
+    CC -->|"metadata only"| EXT[("Crossref / arXiv /<br/>publisher pages")]
+    MF -. packages .-> Skill & Agents

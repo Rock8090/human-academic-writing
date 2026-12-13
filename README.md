@@ -11,6 +11,54 @@ It is not a detector-bypass tool. It does not promise any AI-detector score, and
 - `agents/`: three read-only reviewer agents. `academic-style-reviewer` finds generic phrasing and weak flow and asks the author for missing specifics; `fidelity-checker` lists every fact, number, citation or claim-strength change between two versions; `citation-checker` verifies references against Crossref and arXiv and checks they support the cited claim.
 - `skills/human-academic-writing/scripts/tell_scan.py`: a rough self-check that counts watch-list words, sentence-length spread, dashes and leftover chat text. Run `python tell_scan.py draft.txt`. It is not a detector.
 
+## Architecture
+
+```mermaid
+flowchart TB
+    subgraph Plugin["human-academic-writing plugin"]
+        direction TB
+        subgraph Skill["skills/human-academic-writing"]
+            SK["SKILL.md<br/>stance, detector primer, tells, craft rules,<br/>workflow, checklists, disclosure"]
+            RN["references/research_notes.md<br/>sources and findings"]
+            TS["scripts/tell_scan.py<br/>watch words, sentence spread,<br/>dashes, chat residue"]
+        end
+        subgraph Agents["agents/ (read-only reviewers)"]
+            SR["academic-style-reviewer"]
+            FC["fidelity-checker"]
+            CC["citation-checker"]
+        end
+        MF[".claude-plugin/<br/>plugin.json, marketplace.json"]
+    end
+    Author(["Author: claims, numbers,<br/>decisions, failures"]) --> SK
+    SK --> SR & FC & CC
+    SR -. runs .-> TS
+    SK -. cites .-> RN
+    CC -->|"metadata only"| EXT[("Crossref / arXiv /<br/>publisher pages")]
+    MF -. packages .-> Skill & Agents
+```
+
+The skill holds the rules and the workflow. The agents run in fresh contexts as independent reviewers, and none of them edits your files. Only reference metadata leaves your machine, and only during citation checks.
+
+## Workflow
+
+```mermaid
+flowchart TD
+    A["1. Collect author material<br/>claims, numbers, reasons, failures"] --> B["2. Agree section argument<br/>3 to 6 bullets"]
+    B --> C["3. Draft or revise in the author's terms<br/>placeholders for missing DATA / CITE"]
+    C --> D["4. academic-style-reviewer<br/>tells, flow, questions for author"]
+    C --> E["5. fidelity-checker<br/>added / dropped / changed facts"]
+    D --> F{"Issues or<br/>open questions?"}
+    E --> F
+    F -- yes --> G["Author answers, rewrites<br/>key sentences"] --> C
+    F -- no --> H["6. citation-checker<br/>verify every reference"]
+    H --> I{"Not found or<br/>mismatched?"}
+    I -- yes --> J["Author fixes or removes<br/>never a guessed reference"] --> H
+    I -- no --> K["7. Residue search and<br/>AI-use disclosure"]
+    K --> L(["Submit, keep draft history"])
+```
+
+Static copies of both diagrams (PNG and Mermaid source) are in `docs/` for viewers that do not render Mermaid.
+
 ## Install
 
 The skill follows the open [Agent Skills](https://agentskills.io) format, a folder with a `SKILL.md`.

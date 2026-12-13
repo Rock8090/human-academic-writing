@@ -1,21 +1,46 @@
-flowchart TB
-    subgraph Plugin["human-academic-writing plugin"]
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Inter, Helvetica, Arial, sans-serif","fontSize":"15px","lineColor":"#64748b","primaryTextColor":"#0f172a"},"flowchart":{"curve":"basis","nodeSpacing":40,"rankSpacing":60}}}%%
+flowchart LR
+    IN["✍️ <b>Author input</b><br/>claims · numbers<br/>decisions · failures"]
+
+    subgraph CORE["🧠 Skill core"]
         direction TB
-        subgraph Skill["skills/human-academic-writing"]
-            SK["SKILL.md<br/>stance, detector primer, tells, craft rules,<br/>workflow, checklists, disclosure"]
-            RN["references/research_notes.md<br/>sources and findings"]
-            TS["scripts/tell_scan.py<br/>watch words, sentence spread,<br/>dashes, chat residue"]
-        end
-        subgraph Agents["agents/ (read-only reviewers)"]
-            SR["academic-style-reviewer"]
-            FC["fidelity-checker"]
-            CC["citation-checker"]
-        end
-        MF[".claude-plugin/<br/>plugin.json, marketplace.json"]
+        SK["<b>SKILL.md</b><br/>rules + workflow"]
+        RN["📚 research_notes.md<br/>sources"]
+        TS["🔎 tell_scan.py<br/>quick self-check"]
     end
-    Author(["Author: claims, numbers,<br/>decisions, failures"]) --> SK
-    SK --> SR & FC & CC
-    SR -. runs .-> TS
-    SK -. cites .-> RN
-    CC -->|"metadata only"| EXT[("Crossref / arXiv /<br/>publisher pages")]
-    MF -. packages .-> Skill & Agents
+
+    subgraph REV["🛡️ Reviewer agents · read-only"]
+        direction TB
+        SR["<b>Style reviewer</b><br/>tells · flow · questions"]
+        FC["<b>Fidelity checker</b><br/>facts kept the same"]
+        CC["<b>Citation checker</b><br/>references verified"]
+    end
+
+    EXT[("🌐 Crossref · arXiv<br/>publisher pages")]
+    OUT["📄 <b>Author-owned draft</b><br/>verified citations<br/>AI-use disclosure"]
+
+    IN --> SK
+    SK --> SR
+    SK --> FC
+    SK --> CC
+    SK -.- RN
+    SR -.- TS
+    CC <-->|metadata only| EXT
+    SR --> OUT
+    FC --> OUT
+    CC --> OUT
+
+    classDef input fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef core fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
+    classDef aux fill:#f8fafc,stroke:#94a3b8,stroke-width:1px,color:#334155
+    classDef agent fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#3b0764
+    classDef ext fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1e293b
+    classDef out fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
+    class IN input
+    class SK core
+    class RN,TS aux
+    class SR,FC,CC agent
+    class EXT ext
+    class OUT out
+    style CORE fill:#f0f9ff,stroke:#7dd3fc,stroke-width:1px,color:#0369a1
+    style REV fill:#faf5ff,stroke:#c4b5fd,stroke-width:1px,color:#6d28d9

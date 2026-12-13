@@ -14,27 +14,52 @@ It is not a detector-bypass tool. It does not promise any AI-detector score, and
 ## Architecture
 
 ```mermaid
-flowchart TB
-    subgraph Plugin["human-academic-writing plugin"]
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Inter, Helvetica, Arial, sans-serif","fontSize":"15px","lineColor":"#64748b","primaryTextColor":"#0f172a"},"flowchart":{"curve":"basis","nodeSpacing":40,"rankSpacing":60}}}%%
+flowchart LR
+    IN["✍️ <b>Author input</b><br/>claims · numbers<br/>decisions · failures"]
+
+    subgraph CORE["🧠 Skill core"]
         direction TB
-        subgraph Skill["skills/human-academic-writing"]
-            SK["SKILL.md<br/>stance, detector primer, tells, craft rules,<br/>workflow, checklists, disclosure"]
-            RN["references/research_notes.md<br/>sources and findings"]
-            TS["scripts/tell_scan.py<br/>watch words, sentence spread,<br/>dashes, chat residue"]
-        end
-        subgraph Agents["agents/ (read-only reviewers)"]
-            SR["academic-style-reviewer"]
-            FC["fidelity-checker"]
-            CC["citation-checker"]
-        end
-        MF[".claude-plugin/<br/>plugin.json, marketplace.json"]
+        SK["<b>SKILL.md</b><br/>rules + workflow"]
+        RN["📚 research_notes.md<br/>sources"]
+        TS["🔎 tell_scan.py<br/>quick self-check"]
     end
-    Author(["Author: claims, numbers,<br/>decisions, failures"]) --> SK
-    SK --> SR & FC & CC
-    SR -. runs .-> TS
-    SK -. cites .-> RN
-    CC -->|"metadata only"| EXT[("Crossref / arXiv /<br/>publisher pages")]
-    MF -. packages .-> Skill & Agents
+
+    subgraph REV["🛡️ Reviewer agents · read-only"]
+        direction TB
+        SR["<b>Style reviewer</b><br/>tells · flow · questions"]
+        FC["<b>Fidelity checker</b><br/>facts kept the same"]
+        CC["<b>Citation checker</b><br/>references verified"]
+    end
+
+    EXT[("🌐 Crossref · arXiv<br/>publisher pages")]
+    OUT["📄 <b>Author-owned draft</b><br/>verified citations<br/>AI-use disclosure"]
+
+    IN --> SK
+    SK --> SR
+    SK --> FC
+    SK --> CC
+    SK -.- RN
+    SR -.- TS
+    CC <-->|metadata only| EXT
+    SR --> OUT
+    FC --> OUT
+    CC --> OUT
+
+    classDef input fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef core fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
+    classDef aux fill:#f8fafc,stroke:#94a3b8,stroke-width:1px,color:#334155
+    classDef agent fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#3b0764
+    classDef ext fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1e293b
+    classDef out fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
+    class IN input
+    class SK core
+    class RN,TS aux
+    class SR,FC,CC agent
+    class EXT ext
+    class OUT out
+    style CORE fill:#f0f9ff,stroke:#7dd3fc,stroke-width:1px,color:#0369a1
+    style REV fill:#faf5ff,stroke:#c4b5fd,stroke-width:1px,color:#6d28d9
 ```
 
 The skill holds the rules and the workflow. The agents run in fresh contexts as independent reviewers, and none of them edits your files. Only reference metadata leaves your machine, and only during citation checks.
@@ -42,22 +67,59 @@ The skill holds the rules and the workflow. The agents run in fresh contexts as 
 ## Workflow
 
 ```mermaid
-flowchart TD
-    A["1. Collect author material<br/>claims, numbers, reasons, failures"] --> B["2. Agree section argument<br/>3 to 6 bullets"]
-    B --> C["3. Draft or revise in the author's terms<br/>placeholders for missing DATA / CITE"]
-    C --> D["4. academic-style-reviewer<br/>tells, flow, questions for author"]
-    C --> E["5. fidelity-checker<br/>added / dropped / changed facts"]
-    D --> F{"Issues or<br/>open questions?"}
-    E --> F
-    F -- yes --> G["Author answers, rewrites<br/>key sentences"] --> C
-    F -- no --> H["6. citation-checker<br/>verify every reference"]
-    H --> I{"Not found or<br/>mismatched?"}
-    I -- yes --> J["Author fixes or removes<br/>never a guessed reference"] --> H
-    I -- no --> K["7. Residue search and<br/>AI-use disclosure"]
-    K --> L(["Submit, keep draft history"])
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Inter, Helvetica, Arial, sans-serif","fontSize":"17px","lineColor":"#64748b","primaryTextColor":"#0f172a"},"flowchart":{"curve":"basis","nodeSpacing":35,"rankSpacing":50}}}%%
+flowchart TB
+    subgraph P1["① Prepare"]
+        direction LR
+        A["Collect author material"] --> B["Agree argument<br/>3–6 bullets"]
+    end
+    subgraph P2["② Write"]
+        direction LR
+        C["Draft or revise<br/>in author's words"]
+    end
+    subgraph P3["③ Review"]
+        direction LR
+        D["Style reviewer"]
+        E["Fidelity checker"]
+        G{"Issues?"}
+        D --> G
+        E --> G
+    end
+    subgraph P4["④ Verify"]
+        direction LR
+        H["Citation checker"] --> I{"All found<br/>and matching?"}
+    end
+    subgraph P5["⑤ Submit"]
+        direction LR
+        K["Residue search<br/>+ AI disclosure"] --> L(["Submit<br/>keep draft history"])
+    end
+
+    B --> C
+    C --> D
+    C --> E
+    G -- "yes · author revises" --> C
+    G -- no --> H
+    I -- "no · author fixes" --> H
+    I -- yes --> K
+
+    classDef prep fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef write fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
+    classDef rev fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#3b0764
+    classDef ver fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#831843
+    classDef sub fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
+    class A,B prep
+    class C write
+    class D,E,G rev
+    class H,I ver
+    class K,L sub
+    style P1 fill:#fffbeb,stroke:#fcd34d,color:#92400e
+    style P2 fill:#f0f9ff,stroke:#7dd3fc,color:#0369a1
+    style P3 fill:#faf5ff,stroke:#c4b5fd,color:#6d28d9
+    style P4 fill:#fdf2f8,stroke:#f9a8d4,color:#9d174d
+    style P5 fill:#f0fdf4,stroke:#86efac,color:#166534
 ```
 
-Static copies of both diagrams (PNG and Mermaid source) are in `docs/` for viewers that do not render Mermaid.
+Colour key: amber = author input, blue = skill core, purple = reviewer agents, pink = citation verification, green = output. Static copies of both diagrams (PNG and Mermaid source) are in `docs/` for viewers that do not render Mermaid.
 
 ## Install
 

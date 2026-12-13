@@ -1,0 +1,11 @@
+{
+  "name": "human-academic-writing",
+  "owner": { "name": "Rock8090" },
+  "plugins": [
+    {
+      "name": "human-academic-writing",
+      "source": "./",
+      "description": "Skill + reviewer agents for author-driven academic writing, citation checks and fact fidelity."
+    }
+  ]
+}

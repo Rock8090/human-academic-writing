@@ -122,7 +122,14 @@ These fix flow far better than transition words do, and they come from thinking 
 4. Check that no fact, number, citation or claim was added or dropped. Diff against the original if in doubt.
 5. Read it aloud.
 
-### C. Quick self-check (optional)
+### C. Review agents (when the tool supports subagents)
+The plugin ships three read-only reviewer agents. Run them in fresh contexts so they judge the text without the drafting conversation's bias, and in parallel when they do not depend on each other:
+- `academic-style-reviewer`: after drafting or revising a section. Returns paragraph claims, located tells with fixes, and questions for the author.
+- `fidelity-checker`: after any revision. Compares original and revised text and lists added, dropped or changed facts, numbers, citations and claim strength.
+- `citation-checker`: before submission. Verifies every reference against Crossref, arXiv or the publisher, and whether it supports the sentence citing it.
+Apply their findings with the author: a style fix never overrides a fidelity flag, and a "not found" citation is removed or replaced by the author, never by a guessed reference. Without subagent support, run the same checks yourself in that order: style, fidelity, citations.
+
+### D. Quick self-check (optional)
 A rough scan to find paragraphs worth re-reading. It is not a detector; do not optimise its numbers.
 
 ```python

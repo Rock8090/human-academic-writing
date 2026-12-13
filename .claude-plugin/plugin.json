@@ -1,0 +1,9 @@
+{
+  "name": "human-academic-writing",
+  "version": "1.1.0",
+  "description": "Write research papers in your own voice: a skill for drafting and revising without generic LLM phrasing, plus reviewer agents for style tells, citation verification and fact fidelity.",
+  "author": { "name": "Rock8090" },
+  "homepage": "https://github.com/Rock8090/human-academic-writing",
+  "license": "CC-BY-4.0",
+  "keywords": ["academic-writing", "research", "citations", "skills", "agents"]
+}

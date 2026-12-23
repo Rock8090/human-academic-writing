@@ -1,5 +1,7 @@
 # human-academic-writing
 
+[![tests](https://github.com/Rock8090/human-academic-writing/actions/workflows/tests.yml/badge.svg)](https://github.com/Rock8090/human-academic-writing/actions/workflows/tests.yml)
+
 An Agent Skill for researchers who use AI assistants while writing papers. It helps you draft and revise so the paper reads as your own work: specific, decided and clear, without the generic phrasing that large language models default to.
 
 It is not a detector-bypass tool. It does not promise any AI-detector score, and it tells the assistant not to use paraphrasers, "humanizer" tools or tricks. The skill aims at better papers and honest authorship, and it includes the disclosure and citation checks that journals now expect.
@@ -130,6 +132,14 @@ The skill follows the open [Agent Skills](https://agentskills.io) format, a fold
 3. Run the reviewer agents: style, then fidelity, then citations before submission.
 4. Rewrite the key sentences yourself. Verify every reference.
 5. Disclose AI assistance as your venue requires, and keep your draft history.
+
+## Tests
+
+The tests cover `tell_scan.py` and need only Python:
+
+```bash
+python -m unittest discover -s tests -v
+```
 
 ## License
 
